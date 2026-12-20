@@ -6,5 +6,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(raylib REQUIRED)
 
-add_executable(murmuration src/main.cpp)
+add_executable(murmuration
+	src/main.cpp
+	src/triangle.cpp
+	src/flock.cpp
+)
 target_link_libraries(murmuration PRIVATE raylib)
