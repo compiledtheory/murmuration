@@ -1,14 +1,11 @@
 #include "raylib.h"
+#include <array>
+#include <cmath>
 #include <vector>
 
 struct Triangle {
 	Vector2 pos;
 	Vector2 vel;
-
-	Triangle(Vector2 pos, Vector2 vel) {
-		this->pos = pos;
-		this->vel = vel;
-	};
 
 	void update(float dt) {
 		pos.x += vel.x * dt;
@@ -33,11 +30,32 @@ struct Triangle {
 		}
 	}
 
-	Vector2 tip() { return {pos.x + 12.0f, pos.y}; }
+	Vector2 direction() const {
+		float spd = sqrt(pow(vel.x, 2.0f) + pow(vel.y, 2.0f));
+		if (spd < 0.0001) {
+			return {1.0f, 0.0f};
+		}
 
-	Vector2 top() { return {pos.x - 8.0f, pos.y - 6.0f}; }
+		return {vel.x / spd, vel.y / spd};
+	}
 
-	Vector2 bottom() { return {pos.x - 8.0f, pos.y + 6.0f}; }
+	std::array<Vector2, 3> shape() const {
+		Vector2 forward = direction();
+		Vector2 right = {-forward.y, forward.x};
+
+		Vector2 tip = {pos.x + 12.0f * forward.x, pos.y + 12.0f * forward.y};
+
+		Vector2 backCenter = {pos.x - 8.0f * forward.x,
+		                      pos.y - 8.0f * forward.y};
+
+		Vector2 backLeft = {backCenter.x - 6.0f * right.x,
+		                    backCenter.y - 6.0f * right.y};
+
+		Vector2 backRight = {backCenter.x + 6.0f * right.x,
+		                     backCenter.y + 6.0f * right.y};
+
+		return {tip, backLeft, backRight};
+	}
 
 	void invertXVelocity() { vel.x *= -1.0f; }
 
@@ -46,17 +64,19 @@ struct Triangle {
 
 int main() {
 
-	const int screenWidth = 1280;
-	const int screenHeight = 720;
+	const float screenWidth = 1280.0;
+	const float screenHeight = 720.0;
+	const int targetFps = 60;
 
 	InitWindow(screenWidth, screenHeight, "Murmuration");
 
-	Vector2 pos = {(float)screenWidth / 2, (float)screenHeight / 2};
+	Vector2 pos = {screenWidth / 2, screenHeight / 2};
 	Vector2 vel = {100.0f, 0.0f};
 
 	Triangle triangle = {pos, vel};
 
-	int targetFps = 60;
+	std::vector<Triangle> triangles;
+
 	SetTargetFPS(targetFps);
 
 	while (!WindowShouldClose()) {
@@ -69,8 +89,9 @@ int main() {
 		triangle.detectWallCollision(screenWidth, screenHeight);
 
 		ClearBackground(MAROON);
-		DrawTriangle(triangle.tip(), triangle.top(), triangle.bottom(),
-		             RAYWHITE);
+
+		auto corners = triangle.shape();
+		DrawTriangle(corners[0], corners[1], corners[2], RAYWHITE);
 
 		EndDrawing();
 	}
