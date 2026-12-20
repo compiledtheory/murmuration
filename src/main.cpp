@@ -20,6 +20,7 @@ struct Triangle {
 			pos.x = screenWidth;
 			invertXVelocity();
 		} else if (pos.x <= 0.0f) {
+			pos.x = 0.0f;
 			invertXVelocity();
 		}
 
