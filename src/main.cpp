@@ -12,7 +12,7 @@ struct Triangle {
 		pos.y += vel.y * dt;
 	}
 
-	void detectWallCollision(int screenWidth, int screenHeight) {
+	void detectWallCollision(float screenWidth, float screenHeight) {
 		if (pos.x >= screenWidth) {
 			pos.x = screenWidth;
 			invertXVelocity();
@@ -64,8 +64,8 @@ struct Triangle {
 
 int main() {
 
-	const float screenWidth = 1280.0;
-	const float screenHeight = 720.0;
+	const float screenWidth = 1280.0f;
+	const float screenHeight = 720.0f;
 	const int targetFps = 60;
 	const float margin = 20.0;
 	const float startSpeed = 150.0f;
@@ -74,6 +74,7 @@ int main() {
 	InitWindow(screenWidth, screenHeight, "Murmuration");
 
 	std::vector<Triangle> triangles;
+	triangles.reserve(MAX_TARGETS);
 
 	for (int i = 0; i < MAX_TARGETS; i++) {
 		Vector2 pos = {(float)GetRandomValue(margin, screenWidth - margin),
@@ -93,12 +94,15 @@ int main() {
 
 		float dt = GetFrameTime();
 
+		for (int i = 0; i < triangles.size(); i++) {
+			triangles[i].update(dt);
+			triangles[i].detectWallCollision(screenWidth, screenHeight);
+		}
+
 		BeginDrawing();
 		ClearBackground(MAROON);
 
 		for (int i = 0; i < triangles.size(); i++) {
-			triangles[i].update(dt);
-			triangles[i].detectWallCollision(screenWidth, screenHeight);
 			auto corners = triangles[i].shape();
 			DrawTriangle(corners[0], corners[1], corners[2], RAYWHITE);
 		}
