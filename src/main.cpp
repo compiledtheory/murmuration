@@ -67,15 +67,25 @@ int main() {
 	const float screenWidth = 1280.0;
 	const float screenHeight = 720.0;
 	const int targetFps = 60;
+	const float margin = 20.0;
+	const float startSpeed = 150.0f;
+	const int MAX_TARGETS = 200;
 
 	InitWindow(screenWidth, screenHeight, "Murmuration");
 
-	Vector2 pos = {screenWidth / 2, screenHeight / 2};
-	Vector2 vel = {100.0f, 0.0f};
-
-	Triangle triangle = {pos, vel};
-
 	std::vector<Triangle> triangles;
+
+	for (int i = 0; i < MAX_TARGETS; i++) {
+		Vector2 pos = {(float)GetRandomValue(margin, screenWidth - margin),
+		               (float)GetRandomValue(margin, screenHeight - margin)};
+
+		float angle = (float)GetRandomValue(0, 359) * DEG2RAD;
+		Vector2 vel = {std::cos(angle) * startSpeed,
+		               std::sin(angle) * startSpeed};
+		Triangle triangle = {pos, vel};
+
+		triangles.push_back(triangle);
+	}
 
 	SetTargetFPS(targetFps);
 
@@ -84,15 +94,14 @@ int main() {
 		float dt = GetFrameTime();
 
 		BeginDrawing();
-
-		triangle.update(dt);
-		triangle.detectWallCollision(screenWidth, screenHeight);
-
 		ClearBackground(MAROON);
 
-		auto corners = triangle.shape();
-		DrawTriangle(corners[0], corners[1], corners[2], RAYWHITE);
-
+		for (int i = 0; i < triangles.size(); i++) {
+			triangles[i].update(dt);
+			triangles[i].detectWallCollision(screenWidth, screenHeight);
+			auto corners = triangles[i].shape();
+			DrawTriangle(corners[0], corners[1], corners[2], RAYWHITE);
+		}
 		EndDrawing();
 	}
 
